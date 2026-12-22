@@ -69,6 +69,13 @@ When you open a page with a tax table (like *Pajak Masukan/Keluaran*) in CoreTax
 
 ## 💻 Installation & Development
 
+### Download a Release
+
+1.  Download `coretax-assist-vX.Y.Z.zip` from the repository's **Releases** page and extract it.
+2.  Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the extracted folder.
+
+To publish a new release, push a version tag (`git tag v1.1.0 && git push origin v1.1.0`). GitHub Actions builds and attaches the zip.
+
 ### Local Build
 
 1.  **Install Dependencies & Build**:
