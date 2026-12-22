@@ -1,13 +1,14 @@
 import { useEffect } from 'react';
 import { useScraperStore } from '@/stores/scraper-store';
 import { parseCurrency } from '@/lib/utils';
+import { CHECKED_ROW_SELECTOR } from '@/lib/coretax-dom';
 
 export const useScraper = () => {
     const setTotals = useScraperStore((state) => state.setTotals);
 
     useEffect(() => {
         const scrapeData = () => {
-            const checkboxes = document.querySelectorAll('table tbody tr input[type="checkbox"]:checked');
+            const checkboxes = document.querySelectorAll(CHECKED_ROW_SELECTOR);
 
             let dpp = 0;
             let ppn = 0;

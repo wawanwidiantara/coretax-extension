@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Download, Calculator, X, Settings, ChevronLeft } from 'lucide-react';
 import { useScraperStore } from '@/stores/scraper-store';
 import { toast } from 'sonner';
+import { CHECKED_ROW_SELECTOR, PDF_BUTTON_SELECTOR, toPeriod } from '@/lib/coretax-dom';
 
 const CalculatorWidget = () => {
     const [isVisible, setIsVisible] = useState(true);
@@ -99,7 +100,7 @@ const CalculatorWidget = () => {
             return parseFloat(clean) || 0;
         };
 
-        const checkedRows = document.querySelectorAll('table tbody tr input[type="checkbox"]:checked');
+        const checkedRows = document.querySelectorAll(CHECKED_ROW_SELECTOR);
         const exportData: any[] = [];
 
         checkedRows.forEach((checkbox) => {
@@ -144,7 +145,7 @@ const CalculatorWidget = () => {
         chrome.runtime.sendMessage({ type: 'EXECUTE_BYPASS' });
 
         // 2. Collect unique IDs (Invoice Numbers)
-        const checkedRows = document.querySelectorAll('table tbody tr input[type="checkbox"]:checked');
+        const checkedRows = document.querySelectorAll(CHECKED_ROW_SELECTOR);
         const targetIds: string[] = [];
         const fileMap: Record<string, { date: string; npwp: string; name: string; period: string }> = {};
 
@@ -159,7 +160,9 @@ const CalculatorWidget = () => {
                 const dateText = cells[6].innerText.replace(/Tanggal Faktur Pajak/gi, '').trim();
                 const npwpText = cells[2].innerText.replace(/NPWP Pembeli.*/gi, '').trim();
                 const nameText = cells[3].innerText.replace(/Nama Pembeli/gi, '').trim();
-                const periodText = (cells[7]?.innerText || '').replace(/Masa Pajak/gi, '').trim();
+                const monthText = (cells[7]?.innerText || '').replace(/Masa Pajak/gi, '').trim();
+                const yearText = (cells[8]?.innerText || '').replace(/Tahun/gi, '').trim();
+                const periodText = toPeriod(monthText, yearText);
 
                 if (cleanId) {
                     targetIds.push(cleanId);
@@ -206,7 +209,7 @@ const CalculatorWidget = () => {
                 continue;
             }
 
-            const downloadBtn = targetRow.querySelector('#DownloadButton') as HTMLButtonElement;
+            const downloadBtn = targetRow.querySelector(PDF_BUTTON_SELECTOR) as HTMLButtonElement;
             if (downloadBtn) {
                 const originalBg = (targetRow as HTMLElement).style.backgroundColor;
                 (targetRow as HTMLElement).style.backgroundColor = '#dcfce7'; // light green

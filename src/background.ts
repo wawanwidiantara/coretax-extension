@@ -34,7 +34,8 @@ chrome.downloads.onDeterminingFilename.addListener((downloadItem, suggest) => {
             if (meta) {
                 // Helpers for date parsing
                 // Input format from scraper: DD-MM-YYYY (e.g. 19-11-2025) usually
-                const dateParts = meta.date.replace(/[^0-9-]/g, '').split('-');
+                const normalizedDate = meta.date.replace(/\//g, '-').replace(/[^0-9-]/g, '');
+                const dateParts = normalizedDate.split('-');
                 let mmyy = '';
                 let year = '';
 
@@ -48,7 +49,7 @@ chrome.downloads.onDeterminingFilename.addListener((downloadItem, suggest) => {
 
                 const safeNpwp = meta.npwp.replace(/[^0-9]/g, '');
                 const safeName = meta.name.replace(/[^a-zA-Z0-9 _-]/g, '').trim();
-                const safeDate = meta.date.replace(/[^0-9-]/g, '');
+                const safeDate = normalizedDate;
                 const safePeriod = (meta.period || '').replace(/[^0-9]/g, ''); // "012025" usually
 
                 let newName = filenameFormat;
